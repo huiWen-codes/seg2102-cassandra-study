@@ -1,0 +1,62 @@
+# 3-node Cassandra cluster for consistency vs latency experiment
+#
+# "docker compose up -d" (reads the docker-compose.yml file and starts cass1, cass2 and cass3 sequentially in the background)
+# "docker exec cass1 nodetool status" (runs nodetool status inside cass1. Repeat this command until 3 lines starting with UN)
+# "docker compose down -v" (stops and deletes all stored data)
+
+x-cassandra: &cassandra # a settings template that all three nodes reuse
+  image: cassandra:4.1 # Cassandra version 4.1
+  environment: # holds the cluster name, the seed node and the memory limit
+    CASSANDRA_CLUSTER_NAME: seg2102-assignment
+    CASSANDRA_SEEDS: cass1
+    MAX_HEAP_SIZE: 512M # raise to 1G if a node exits with code 137, which indicates that it is out of memory
+    HEAP_NEWSIZE: 128M
+  healthcheck: #Docker uses this to check if a node is ready by running cqlsh every 20 seconds
+    test: ["CMD-SHELL", "cqlsh -e 'DESCRIBE KEYSPACES' > /dev/null 2>&1"]
+    interval: 20s
+    timeout: 20s
+    retries: 30
+    start_period: 60s
+
+services:
+  cass1:
+    <<: *cassandra
+    container_name: cass1 # node's name
+    hostname: cass1 # node's name
+    volumes:
+      - cass1_data:/var/lib/cassandra
+
+  cass2:
+    <<: *cassandra
+    container_name: cass2 # node's name
+    hostname: cass2 # node's name
+    depends_on:
+      cass1: # start order, so cass2 waits for cass1
+        condition: service_healthy
+    volumes: # location where the data is stored
+      - cass2_data:/var/lib/cassandra
+
+  cass3:
+    <<: *cassandra
+    container_name: cass3 # node's name
+    hostname: cass3 # node's name
+    depends_on: # start order, so cass3 waits for cass2
+      cass2:
+        condition: service_healthy
+    volumes: # location where the data is stored
+      - cass3_data:/var/lib/cassandra
+
+  # A Python client that is used to run the test scripts and communicate with all nodes in the Docker network.
+  # It must be started manually and is not launched automatically by "docker compose up" command
+  client: # helper container that runs the script
+    build: ./client
+    profiles: ["tools"] # prevents the service from being launched automatically by the "docker compose up" command
+    working_dir: /work
+    volumes: # connects the scripts and results folders
+      - ./scripts:/work/scripts:ro
+      - ./results:/work/results
+
+volumes: # creates storage for the three nodes
+  cass1_data: # stores adata for Cassandra node 1
+  cass2_data: # stores adata for Cassandra node 2
+  cass3_data: # stores adata for Cassandra node 3
