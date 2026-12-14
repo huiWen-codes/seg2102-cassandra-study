@@ -55,6 +55,7 @@ services:
     volumes: # connects the scripts and results folders
       - ./scripts:/work/scripts:ro
       - ./results:/work/results
+      - /var/run/docker.sock:/var/run/docker.sock
 
 volumes: # creates storage for the three nodes
   cass1_data: # stores adata for Cassandra node 1
