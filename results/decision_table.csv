@@ -1,0 +1,9 @@
+scenario,option,success_pct,worst_phase_p95_ms,strong_share_pct,throughput_ops_s,C1,C2,C3,meets_all
+main (all_up + one_down),adaptive,100.0,9.87,100.0,1493.07,PASS,PASS,PASS,YES
+main (all_up + one_down),fixed_ALL,62.18,9.6,100.0,1011.7,FAIL,PASS,PASS,no
+main (all_up + one_down),fixed_ONE,100.0,5.14,0.0,2633.48,PASS,PASS,FAIL,no
+main (all_up + one_down),fixed_QUORUM,100.0,6.13,100.0,2152.16,PASS,PASS,PASS,YES
+secondary (two_down),adaptive,99.18,3.72,0.05,3137.61,PASS,PASS,FAIL,no
+secondary (two_down),fixed_ALL,0.0,,0.0,0.0,FAIL,FAIL,FAIL,no
+secondary (two_down),fixed_ONE,100.0,3.5,0.0,3439.88,PASS,PASS,FAIL,no
+secondary (two_down),fixed_QUORUM,0.22,8.14,100.0,2.05,FAIL,PASS,PASS,no

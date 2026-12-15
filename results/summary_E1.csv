@@ -1,0 +1,7 @@
+label,cl,threads,runs,throughput_ops_s_mean,throughput_ops_s_sd,mean_ms_mean,mean_ms_sd,p95_ms_mean,p95_ms_sd,p99_ms_mean,p99_ms_sd,error_rate_pct_mean,error_rate_pct_sd,status
+healthy,ALL,8,5,1542.88,233.02,5.26,0.67,7.88,1.05,9.67,1.32,0.0,0.0,ok
+healthy,ONE,8,5,1873.44,304.81,4.35,0.64,6.76,1.02,8.36,1.4,0.0,0.0,ok
+healthy,QUORUM,8,5,1660.48,214.5,4.87,0.55,7.29,0.81,8.91,0.96,0.0,0.0,ok
+one_down,ALL,8,1,0.0,0.0,,,,,,,100.0,0.0,FAILED (about 100% errors)
+one_down,ONE,8,5,2655.22,225.81,3.03,0.29,4.68,0.44,5.77,0.53,0.0,0.0,ok
+one_down,QUORUM,8,5,2246.74,277.32,3.61,0.5,5.47,0.87,6.93,1.58,0.0,0.0,ok

@@ -1,0 +1,5 @@
+label,cl,runs,total_reads,total_stale,stale_rate_pct_overall,stale_rate_pct_run_mean,stale_rate_pct_run_sd
+healthy,ONE,5,152361,13,0.0085,0.0091,0.0068
+healthy,QUORUM,5,125554,0,0.0,0.0,0.0
+one_down,ONE,5,209347,27,0.0129,0.0127,0.0088
+one_down,QUORUM,5,173219,0,0.0,0.0,0.0

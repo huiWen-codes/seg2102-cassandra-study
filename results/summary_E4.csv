@@ -1,0 +1,5 @@
+label,p_window,p_threshold,p_probe_every,p_probes_needed,phase,runs,success_rate_pct_mean,success_rate_pct_sd,p95_ms_mean,p95_ms_sd,throughput_ops_s_mean,throughput_ops_s_sd,strong_share_pct_mean,strong_share_pct_sd
+e4_w10,10.0,0.2,5,3,all_up,3,100.0,0.0,9.09,0.23,1346.87,17.8,100.0,0.0
+e4_w10,10.0,0.2,5,3,one_down,3,100.0,0.0,8.42,0.49,1414.7,69.76,100.0,0.0
+e4_w10,10.0,0.2,5,3,recovery,3,100.0,0.0,11.99,1.07,1165.83,46.83,76.25,3.27
+e4_w10,10.0,0.2,5,3,two_down,3,98.58,0.12,3.47,0.43,3289.5,381.19,0.04,0.01

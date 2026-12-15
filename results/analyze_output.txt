@@ -1,0 +1,73 @@
+PS C:\Users\user\Downloads\SEG-codes\cassandra-lab> docker compose run --rm client python scripts/analyze.py
+[+] run 1/1
+ ✔ Container cassandra-lab-client-run-6354e26758db Created                                                                                              0.1s
+
+E1: speed and availability (mean and SD over runs)
+  label | cl | threads | runs | throughput_ops_s_mean | throughput_ops_s_sd | p95_ms_mean | p95_ms_sd | error_rate_pct_mean | status
+  healthy | ALL | 8 | 5 | 1542.88 | 233.02 | 7.88 | 1.05 | 0.0 | ok
+  healthy | ONE | 8 | 5 | 1873.44 | 304.81 | 6.76 | 1.02 | 0.0 | ok
+  healthy | QUORUM | 8 | 5 | 1660.48 | 214.5 | 7.29 | 0.81 | 0.0 | ok
+  one_down | ALL | 8 | 1 | 0.0 | 0.0 |  |  | 100.0 | FAILED (about 100% errors)
+  one_down | ONE | 8 | 5 | 2655.22 | 225.81 | 4.68 | 0.44 | 0.0 | ok
+  one_down | QUORUM | 8 | 5 | 2246.74 | 277.32 | 5.47 | 0.87 | 0.0 | ok
+  wrote results/summary_E1.csv
+
+E2: stale reads
+  label | cl | runs | total_reads | total_stale | stale_rate_pct_overall
+  healthy | ONE | 5 | 152361 | 13 | 0.0085
+  healthy | QUORUM | 5 | 125554 | 0 | 0.0
+  one_down | ONE | 5 | 209347 | 27 | 0.0129
+  one_down | QUORUM | 5 | 173219 | 0 | 0.0
+  wrote results/summary_E2.csv
+
+E3: per phase (mean and SD over repeats)
+  policy | phase | runs | success_rate_pct_mean | p95_ms_mean | throughput_ops_s_mean | strong_share_pct_mean
+  adaptive | all_up | 3 | 100.0 | 9.84 | 1382.47 | 100.0
+  adaptive | one_down | 3 | 100.0 | 7.45 | 1603.67 | 100.0
+  adaptive | recovery | 3 | 100.0 | 11.07 | 1242.7 | 77.76
+  adaptive | two_down | 3 | 99.18 | 3.72 | 3137.6 | 0.05
+  fixed_ALL | all_up | 3 | 100.0 | 6.0 | 2021.03 | 100.0
+  fixed_ALL | one_down | 3 | 0.19 | 9.6 | 2.37 | 100.0
+  fixed_ALL | recovery | 3 | 95.03 | 9.43 | 1494.0 | 100.0
+  fixed_ALL | two_down | 3 | 0.0 |  | 0.0 |
+  fixed_ONE | all_up | 3 | 100.0 | 5.14 | 2428.7 | 0.0
+  fixed_ONE | one_down | 3 | 100.0 | 4.41 | 2838.27 | 0.0
+  fixed_ONE | recovery | 3 | 100.0 | 7.66 | 1865.87 | 0.0
+  fixed_ONE | two_down | 3 | 100.0 | 3.5 | 3439.9 | 0.0
+  fixed_QUORUM | all_up | 3 | 100.0 | 6.13 | 2018.6 | 100.0
+  fixed_QUORUM | one_down | 3 | 100.0 | 5.39 | 2285.73 | 100.0
+  fixed_QUORUM | recovery | 3 | 95.11 | 7.87 | 1625.97 | 100.0
+  fixed_QUORUM | two_down | 3 | 0.22 | 8.14 | 2.07 | 100.0
+  wrote results/summary_E3.csv
+
+E4: per phase (mean and SD over repeats)
+  label | p_window | p_threshold | p_probe_every | p_probes_needed | phase | runs | success_rate_pct_mean | p95_ms_mean | throughput_ops_s_mean | strong_share_pct_mean
+  e4_w10 | 10.0 | 0.2 | 5 | 3 | all_up | 3 | 100.0 | 9.09 | 1346.87 | 100.0
+  e4_w10 | 10.0 | 0.2 | 5 | 3 | one_down | 3 | 100.0 | 8.42 | 1414.7 | 100.0
+  e4_w10 | 10.0 | 0.2 | 5 | 3 | recovery | 3 | 100.0 | 11.99 | 1165.83 | 76.25
+  e4_w10 | 10.0 | 0.2 | 5 | 3 | two_down | 3 | 98.58 | 3.47 | 3289.5 | 0.04
+  wrote results/summary_E4.csv
+
+Decision table (baseline healthy ONE p95 = 5.14 ms)
+  Thresholds: C1 success >= 99.0% | C2 p95 <= 2.0 x baseline | C3 strong share >= 90.0%
+
+Scenario: main (all_up + one_down)
+  option | success_pct | worst_phase_p95_ms | strong_share_pct | throughput_ops_s | C1 | C2 | C3 | meets_all
+  adaptive | 100.0 | 9.87 | 100.0 | 1493.07 | PASS | PASS | PASS | YES
+  fixed_ALL | 62.18 | 9.6 | 100.0 | 1011.7 | FAIL | PASS | PASS | no
+  fixed_ONE | 100.0 | 5.14 | 0.0 | 2633.48 | PASS | PASS | FAIL | no
+  fixed_QUORUM | 100.0 | 6.13 | 100.0 | 2152.16 | PASS | PASS | PASS | YES
+  -> Recommended in this scenario: fixed_QUORUM (runner-up adaptive is 30.6% lower; check the SDs before calling it a real difference)
+
+Scenario: secondary (two_down)
+  option | success_pct | worst_phase_p95_ms | strong_share_pct | throughput_ops_s | C1 | C2 | C3 | meets_all
+  adaptive | 99.18 | 3.72 | 0.05 | 3137.61 | PASS | PASS | FAIL | no
+  fixed_ALL | 0.0 |  | 0.0 | 0.0 | FAIL | FAIL | FAIL | no
+  fixed_ONE | 100.0 | 3.5 | 0.0 | 3439.88 | PASS | PASS | FAIL | no
+  fixed_QUORUM | 0.22 | 8.14 | 100.0 | 2.05 | FAIL | PASS | PASS | no
+  -> No option meets all three criteria. Options that stay available (C1): ['adaptive', 'fixed_ONE']
+  wrote results/decision_table.csv
+  wrote results/figures/fig_E1_bars.png
+  wrote results/figures/fig_E3_success.png
+  wrote results/figures/fig_E3_strong.png
+  wrote results/figures/fig_E3_p95.png
