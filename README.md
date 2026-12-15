@@ -170,7 +170,7 @@ docker compose run --rm client python scripts/exp_timeline.py `
 ### Analysis
 `analyze.py ` reads the raw CSV files, then generates the summary tables (`summary_E1.csv` to `summary_E4.csv`), the decision table (`decision_table.csv`) and four figures (`figures/fig_E1_bars.png`, `figures/fig_E3_p95.png`, `figures/fig_E3_strong.png`, `figures/fig_E3_success.png`) in the `results/` folder.
 
-The raw files are `bench_results.csv`, `stale_results.csv`, `timeline_phases.csv`, `timeline_windows.csv` and `timeline_events.csv`. These files were never edited, and reflects the actual data from the runs E1 to E4.
+The raw files are `bench_results.csv`, `stale_results.csv`, `timeline_phases.csv`, `timeline_windows.csv` and `timeline_events.csv`. These files were never edited, and reflects the actual data from the runs E1 to E4. The timestamps in the CSV files are in UTC, while the laptop runs on UTC+8, so add 8 hours when comparing with the time in `notes.txt`.
 ```powershell
 docker exec cass1 nodetool status
 docker compose run --rm client python scripts/analyze.py
