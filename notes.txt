@@ -1,0 +1,107 @@
+NOTES: SEG2102 Cassandra consistency experiments
+Date: 8th December 2026 to 15 December 2026
+Run by: Chow Hui Wen
+
+# KEY
+- Setup = starting the 3-node cluster, creating the tables, loading the data and a short quick check
+- Environment facts = software versions and laptop specifications
+- Repository and criteria = the GitHub repo and the pre-set selection criteria (criteria.md)
+- E1 = speed and availability of ONE, QUORUM and ALL (bench.py)
+- E2 = stale-read check (stale_check.py)
+- E3 = failure timeline with the fallback policy
+- E4 = policy sensitivity
+- healthy = all three nodes up
+- one_down = cass3 stopped
+
+# MACHINE AND CONDITIONS
+- Laptop: Lenovo IdeaPad Slim 5, CPU Intel Core Ultra 5 125H (14 cores, 18 logical processors), RAM 16 GB LPDDR5, Windows 26H2
+- Plugged in: yes. Sleep turned off: yes
+- Only PowerShell and Docker Desktop open.
+- Docker version 29.9.3 build 5457199
+- Cassandra: cassandra:4.1, replication factor 3. nodetool version: ReleaseVersion: 4.1.12
+- GitHub repo: https://github.com/huiWen-codes/seg2102-cassandra-study.git
+
+# Timeline (8th December 2026)
+[19:05] Started first setup using "docker compose up -d", but it failed. cass1 exited with code 100, so cass2 and cass3 did not start.
+[19:09] Reset with "docker compose down -v" to remove the old containers and data volumes.
+[19:10] Started second setup using "docker compose up -d". cass1 healthy after 61 seconds, cass2 healthy after 142.1 seconds.
+[19:16] nodetool status showed 3 lines of UN (screenshot: 3linesofUN.png)
+[19:25] Tables created and DESCRIBE KEYSPACE lab showed replication factor 3 (screenshot: replicationfactor3.png)
+[19:30] Client container was built and 10000 rows were loaded into the database.
+[19:41] Ran some short smoke runs and confirmed that everything worked as expected. Deleted the smoke result files afterwards.
+[19:47] Collected environment facts:
+- docker --version: Docker version 29.9.3, build 5457199
+- docker compose version: Docker Compose version v5.7.1
+- nodetool version: ReleaseVersion: 4.1.12
+- Python in the client container: Python 3.11.18; cassandra-driver: 3.30.1
+- Server timeouts (read_request_timeout, write_request_timeout): 5000ms, 2000ms
+[20:26] GitHub repository created and project files uploaded.
+[21:18] criteria.md committed. Commit hash: 46063fd
+[22:24] Warm-up run finished and labelled discard, so it was not included in the analysis.
+[22:28-22:36] Ran E1 under healthy conditions using ONE, QUORUM and ALL for 5 rounds with 8 threads, 30 seconds of measured time, and 5 seconds of warm-up.
+[22:38-22:43] Ran E2 under healthy conditions using ONE and QUORUM for 5 rounds.
+[22:45] Backed up bench_results.csv and stale_results.csv to results/backups before starting the experiments with cass3 down.
+[22:47] cass3 stopped and nodetool status showed a line with DN (screenshot: cass3DN.png)
+[22:51-22:59] Ran E1 under one_down condition using ONE and QUORUM for 5 rounds and ALL for one 15-second run.
+[23:01-23:06] Ran E2 under one_down condition using ONE and QUORUM for 5 rounds with cass1 as the writer and cass2 as the reader.
+[23:08] cass3 started again and nodetool status showed 3 lines of UN.
+[23:09] Backed up the updated result files after completing the experiments with cass3 down.
+
+# DEVIATIONS FROM THE PLAN
+- None
+
+# PROBLEMS AND UNUSUAL EVENTS
+- [19:05] The first cluster startup failed and cass1 exited with code 100. The cluster was reset using "docker compose down -v". Afterwards, the second cluster startup attempt was successful. There was no data collected during the failed startup. 
+
+# OBSERVATIONS
+- ALL failed every request after cass3 was stopped, resulting in a 100% error rate.
+- ONE and QUORUM had 0 errors for all benchmark runs under healthy and one_node_down conditions.
+- QUORUM had no stale reads under both healthy and one_node_down conditions.
+- ONE produced a small number of stale reads in both healthy and one_node_down conditions.
+- Generally, throughput was highest for ONE, which is followed by QUORUM and ALL under healthy conditions.
+
+# FILES SAVED
+- results/bench_results.csv, results/stale_results.csv, results/backups/bench_after_healthy.csv, results/backups/stale_after_healthy.csv, results/backups/bench_after_one_down.csv, results/backups/stale_after_one_down.csv
+- Screenshots: 3linesofUN.png, replicationfactor3.png, CPU.png, Memory.png, cass3DN.png, ALLfailwhencass3down.png
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+#Timeline (14 to 15 December 2026)
+Run conditions: plugged in, sleep disabled, only PowerShell and Docker Desktop opened 
+BEFORE THE E3 RUNS 
+[21:51] Cluster check: nodetool status 3 x UN; lab.kv has data 
+[21:55] docker-compose.yml (Docker socket line) and Dockerfile (docker, matplotlib) edited 
+[22:07] docker compose build client: ok (screenshot: rebuildclientaftereditingthefiles.png)
+[22:10] Syntax check of all scripts: OK
+[22:15-22:19] E3 trial (label trial, 1 repeat, phases 30/30/30/90 s, fault mode auto): worked (screenshot: e3trialrun.png)
+[22:31] Commit the 2 edited files: docker-compose.yml (Commit hash: 826c847), Dockerfile (Commit hash: 368e5ac); and the 3 new files for E3 (Commit hash: ab95fa8)
+
+E3 MAIN RUN 
+[22:35] Started: 4 options x 3 repeats, phases 60/60/60/120 s, settle 30 s, 8 threads, fault mode: stop (screenshot: e3start.png)
+[23:43] Ended. nodetool status afterwards: [3 x UN] (screenshot: e3end.png)
+[23:47] Backed up timeline CSVs to results/backups (screenshot: backedupfiles.png)
+
+E4 
+[23:50-00:07] Started: AQF only, window 10 s, 3 repeats, label e4_w10 (screenshot: e4start.png, e4end.png)
+
+AFTER THE RUNS 
+[15 Dec, 00:11] analyze.py run: ok. Files written: results/summary_E1.csv, results/summary_E2.csv, results/summary_E3.csv, results/summary_E4.csv, results/decision_table.csv, results/figures/fig_E3_p95.png, results/figures/fig_E1_bars.png, results/figures/fig_E3_strong.png, results/figures/fig_E3_success.png (screenshot: runanalyzepy.png, listingoffigures.png)
+NOTE: timestamps in the CSV files are in UTC, 8 hours behind my laptop clock.
+[15 Dec, approximately at 16:00] Uploaded all results and screenshots from E1, E2, E3, E4, analyze.py run to Github (commit hashes: a942cdb, 3aec38e, 04fa99b)
+
+POLICY OVERHEAD RUN
+[15 Dec, 15:10] Ran scripts/policy_overhead.py twice to check why AQF was slower than fixed QUORUM in the all_up and one_down conditions. Output saved in results/diag_policy_overhead.txt (screenshot: overheadrun.png). No scripts or results were changed. Then, uploaded the script (commit hash: ef02795), the results (commit hash: 4207eae), and the screenshot (commit hash:fdfc90f) to GitHub
+
+DEVIATIONS FROM THE PLAN
+- scripts/policy_overhead.py was added after seeing the results of E3
+
+PROBLEMS AND UNUSUAL EVENTS
+- None
+
+OBSERVATIONS
+- ALL stopped working after cass3 has been stopped, QUORUM stopped working after cass2 stopped, ONE kept working in every phase
+- AQF switched to ONE shortly after cass2 was stopped and went back to QUORUM about 26 seconds after the nodes were started
+
+# FILES SAVED
+- results/decision_table.csv, results/summary_E1.csv, results/summary_E2.csv, results/summary_E3.csv, results/summary_E4.csv, results/timeline_events.csv, results/timeline_windows.csv, results/timeline_phases.csv, results/backups/timeline_phases_after_e3.csv, results/backups/timeline_windows_after_e3.csv, results/backups/timeline_events_after_e3.csv, results/backups/timeline_phases_after_e4.csv, results/backups/timeline_windows_after_e4.csv, results/backups/timeline_events_after_e4.csv, results/figures/fig_E3_p95.png, results/figures/fig_E1_bars.png, results/figures/fig_E3_strong.png, results/figures/fig_E3_success.png, results/diag_policy_overhead.txt
+- Screenshots: rebuildclientaftereditingthefiles.png, e3trialrun.png, e3start.png, e3end.png, e4start.png, e4end.png, backedupfiles.png, runanalyzepy.png, listingoffigures.png, overheadrun.png
