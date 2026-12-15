@@ -1,0 +1,11 @@
+timestamp,label,cl,writer,reader,threads,duration_s,reads,stale_reads,stale_rate_pct,errors,error_types
+2026-12-08T14:39:07,healthy,ONE,cass1,cass2,8,30,35187,3,0.0085,0,
+2026-12-08T14:39:38,healthy,QUORUM,cass1,cass2,8,30,29867,0,0.0,0,
+2026-12-08T14:40:10,healthy,ONE,cass1,cass2,8,30,35304,1,0.0028,0,
+2026-12-08T14:40:41,healthy,QUORUM,cass1,cass2,8,30,28896,0,0.0,0,
+2026-12-08T14:41:12,healthy,ONE,cass1,cass2,8,30,30025,1,0.0033,0,
+2026-12-08T14:41:43,healthy,QUORUM,cass1,cass2,8,30,23556,0,0.0,0,
+2026-12-08T14:42:15,healthy,ONE,cass1,cass2,8,30,25944,3,0.0116,0,
+2026-12-08T14:42:46,healthy,QUORUM,cass1,cass2,8,30,22466,0,0.0,0,
+2026-12-08T14:43:17,healthy,ONE,cass1,cass2,8,30,25901,5,0.0193,0,
+2026-12-08T14:43:49,healthy,QUORUM,cass1,cass2,8,30,20769,0,0.0,0,
