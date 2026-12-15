@@ -1,0 +1,18 @@
+Policy Overhead Diagnostic
+Run on 15 December 2026 after E3, E4 and analyze.py, using scripts/policy_overhead.py
+Purpose: to check how much time FallbackPolicy.choose() + report() takes per request, because Adaptive Fallback Quorum (AQF) was slower than fixed QUORUM in the all_up and one_down phases of E3. The script times 200000 simulated requests at 1500 requests per second and does not use Cassandra.
+Below are the two runs, pasted from PowerShell.
+
+Run 1:
+PS C:\Users\user\Downloads\SEG-codes\cassandra-lab> docker compose run --rm client python scripts/policy_overhead.py
+[+] run 1/1
+ ✔ Container cassandra-lab-client-run-c77b9c057634 Created                                                                                              0.2s
+window  5 s:    89.7 microseconds per request
+window 10 s:   123.7 microseconds per request
+
+Run 2:
+PS C:\Users\user\Downloads\SEG-codes\cassandra-lab> docker compose run --rm client python scripts/policy_overhead.py
+[+] run 1/1
+ ✔ Container cassandra-lab-client-run-1f6ffd6f98b7 Created                                                                                              0.1s
+window  5 s:    60.0 microseconds per request
+window 10 s:   124.7 microseconds per request
